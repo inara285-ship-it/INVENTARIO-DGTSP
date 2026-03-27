@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Activos TIC</title>
+    <style>
+        @page { size: letter portrait; margin: 1.5cm; } 
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #333; }
+        .header { text-align: center; border-bottom: 2px solid #004080; padding-bottom: 10px; margin-bottom: 20px; }
+        .header h1 { color: #004080; margin: 0; font-size: 18px; text-transform: uppercase; }
+        .info-box { background-color: #f9f9f9; padding: 10px; border: 1px solid #ddd; margin-bottom: 20px; }
+        .departamento-title { color: #004080; font-size: 16px; margin-top: 20px; border-bottom: 1px solid #004080; padding-bottom: 5px; }
+        .material-title { color: #555; font-size: 14px; margin-top: 15px; margin-bottom: 5px; font-style: italic; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
+        th { background-color: #f2f2f2; color: #004080; font-weight: bold; }
+        tr { page-break-inside: avoid; }
+        .footer { position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 9px; color: #777; border-top: 1px solid #ddd; padding-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Dirección General de Tecnología y Sistematización de Procesos</h1>
+        <h2>Control Logístico de Activos TIC</h2>
+    </div>
+
+    <div class="info-box">
+        <p><strong>Alcance del Reporte:</strong> {{ nombre_area }}</p>
+        <p><strong>Período Evaluado:</strong> {{ rango_fechas }}</p> <p><strong>Generado por:</strong> {{ usuario }}</p>
+        <p><strong>Fecha y Hora de Emisión:</strong> {{ fecha|date:"d/m/Y - h:i A" }}</p> 
+    </div>
+
+    {% regroup activos by area.nombre as departamentos_list %}
+    {% for departamento in departamentos_list %}
+        <div class="departamento-title">Departamento: {{ departamento.grouper }}</div>
+
+        {% regroup departamento.list by get_tipo_display as materiales_list %}
+        {% for material in materiales_list %}
+            <div class="material-title">Categoría: {{ material.grouper }}</div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th width="20%">Equipo / Licencia</th>
+                        <th width="15%">Serial y Marca</th>
+                        <th width="15%">Registro Inicial</th>
+                        <th width="50%">Última Modificación / Historial (Fecha y Observación)</th> 
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activo in material.list %}
+                    <tr>
+                        <td><strong>{{ activo.nombre }}</strong><br><span style="font-size: 9px; color: #666;">ID: {{ activo.codigo_qr|truncatechars:10 }}</span></td>
+                        <td>{{ activo.serial_principal|default:"S/N" }}<br>{{ activo.marca|default:"" }}</td>
+                        <td>{{ activo.fecha_registro|date:"d/m/Y h:i A" }}</td>
+                        <td style="font-size: 10px; color: #444;">{{ activo.resumen_modificacion }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endfor %}
+    {% empty %}
+        <p style="text-align:center; margin-top: 50px;">No hubo actividad de inventario en las fechas seleccionadas.</p>
+    {% endfor %}
+
+    <div class="footer">
+        Documento oficial generado por el Sistema Web de Control Logístico de la Gobernación del Estado Aragua.
+    </div>
+
+</body>
+</html>

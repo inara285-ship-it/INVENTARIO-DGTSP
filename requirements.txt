@@ -1,0 +1,13 @@
+Django>=4.2,<5.0
+djangorestframework
+djangorestframework-simplejwt
+psycopg2-binary
+django-cors-headers
+django-simple-history
+weasyprint
+drf-spectacular
+django-cockroachdb==4.2.*
+whitenoise==6.5.0
+dj-database-url==2.1.0
+gunicorn>=23.0.0
+setuptools<70.0.0

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: gobernacion_db
+    restart: always
+    environment:
+      POSTGRES_DB: logistica_tic
+      POSTGRES_USER: admin_tic
+      POSTGRES_PASSWORD: super_password_seguro # En producción, usa variables de entorno (.env)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: .
+    container_name: gobernacion_backend
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_NAME=logistica_tic
+      - DB_USER=admin_tic
+      - DB_PASS=super_password_seguro
+
+volumes:
+  postgres_data:
